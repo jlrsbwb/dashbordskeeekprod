@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>لوحة متابعة الإنتاج والمستودع</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+  *{box-sizing:border-box;margin:0;padding:0;font-family:Arial,sans-serif}
+  body{background:#f0f2f5;color:#1a1a2e;font-size:14px;min-height:100vh}
+  .nav{display:flex;background:#fff;border-bottom:1px solid #e0e0e0;padding:0 12px;position:sticky;top:0;z-index:100;box-shadow:0 1px 4px rgba(0,0,0,.07)}
+  .nav-brand{font-size:13px;font-weight:700;color:#1F3864;display:flex;align-items:center;gap:6px;padding:10px 0;margin-left:auto}
+  .nav-tabs{display:flex;gap:4px;margin-right:auto}
+  .nav-btn{padding:10px 16px;border:none;background:transparent;color:#888;font-size:13px;cursor:pointer;border-bottom:2px solid transparent;transition:.2s;display:flex;align-items:center;gap:5px;white-space:nowrap}
+  .nav-btn.active{color:#1F3864;border-bottom-color:#2E75B6;font-weight:600}
+  .nav-btn i{font-size:17px}
+  .page{display:none;padding:16px;max-width:480px;margin:0 auto}
+  .page.active{display:block}
+  .metric-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px}
+  .metric{background:#fff;border-radius:10px;padding:14px;text-align:center;border:1px solid #e8ecf0}
+  .metric-val{font-size:24px;font-weight:700}
+  .metric-lbl{font-size:11px;color:#888;margin-top:3px}
+  .metric.green .metric-val{color:#0F6E56}
+  .metric.amber .metric-val{color:#BA7517}
+  .metric.blue .metric-val{color:#185FA5}
+  .metric.red .metric-val{color:#A32D2D}
+  .card{background:#fff;border:1px solid #e8ecf0;border-radius:12px;padding:14px;margin-bottom:12px}
+  .card-title{font-size:13px;font-weight:600;margin-bottom:10px;display:flex;align-items:center;gap:6px;color:#1F3864}
+  .card-title i{font-size:16px;color:#2E75B6}
+  .prod-item{display:flex;align-items:center;gap:8px;padding:9px 0;border-bottom:1px solid #f0f0f0}
+  .prod-item:last-child{border-bottom:none}
+  .prod-name{flex:1;font-size:12px;font-weight:500}
+  .prod-req{font-size:11px;color:#aaa;min-width:36px;text-align:center}
+  .qty-input{width:62px;height:32px;border:1px solid #d0d5dd;border-radius:6px;text-align:center;font-size:13px;background:#f9fafb;color:#1a1a2e;padding:0 4px}
+  .qty-input:focus{outline:none;border-color:#2E75B6;background:#fff}
+  .status-dot{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+  .status-dot.done{background:#1D9E75}
+  .status-dot.partial{background:#EF9F27}
+  .status-dot.empty{background:#D85A30}
+  .btn{width:100%;padding:12px;border:none;border-radius:8px;font-size:14px;font-weight:600;cursor:pointer;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:7px;transition:.15s}
+  .btn-primary{background:#1F3864;color:#fff}
+  .btn-primary:hover{background:#162b4d}
+  .btn-secondary{background:#f5f6f8;color:#444;border:1px solid #dde1e7}
+  .btn-secondary:hover{background:#eaecf0}
+  .progress-bar{background:#edf0f4;border-radius:4px;height:6px;margin-top:5px;overflow:hidden}
+  .progress-fill{height:100%;border-radius:4px;transition:.4s}
+  .wh-row{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid #f0f0f0}
+  .wh-row:last-child{border-bottom:none}
+  .wh-name{flex:1;font-size:12px;font-weight:500}
+  .wh-qty{font-size:12px;font-weight:600;color:#185FA5;min-width:52px;text-align:center}
+  .wh-status{font-size:10px;padding:3px 9px;border-radius:10px;white-space:nowrap;font-weight:500}
+  .wh-status.ok{background:#E2EFDA;color:#27500A}
+  .wh-status.low{background:#FAEEDA;color:#633806}
+  .wh-status.out{background:#FCEBEB;color:#501313}
+  .tab-row{display:flex;gap:6px;margin-bottom:12px}
+  .tab{flex:1;padding:8px 4px;border:1px solid #dde1e7;border-radius:8px;background:#f5f6f8;color:#666;font-size:12px;cursor:pointer;text-align:center;font-weight:500;transition:.15s}
+  .tab.active{background:#1F3864;color:#fff;border-color:#1F3864}
+  .info-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;font-size:12px;border-bottom:1px solid #f0f0f0}
+  .info-row:last-child{border-bottom:none}
+  .info-row span:first-child{color:#888}
+  .info-row span:last-child{font-weight:600}
+  .badge{font-size:10px;padding:3px 9px;border-radius:10px;font-weight:600}
+  .badge-green{background:#E2EFDA;color:#27500A}
+  .badge-amber{background:#FAEEDA;color:#633806}
+  .badge-red{background:#FCEBEB;color:#501313}
+  .badge-blue{background:#E6F1FB;color:#0C447C}
+  .alert-box{background:#EBF4FF;border:1px solid #BAD7F2;border-radius:8px;padding:10px 12px;margin-bottom:12px;font-size:12px;color:#185FA5;display:flex;align-items:flex-start;gap:8px}
+  .alert-box i{font-size:16px;flex-shrink:0;margin-top:1px}
+  .page-header{background:linear-gradient(135deg,#1F3864 0%,#2E75B6 100%);border-radius:12px;padding:16px;margin-bottom:14px;color:#fff}
+  .page-header h2{font-size:16px;font-weight:700;margin-bottom:4px}
+  .page-header p{font-size:12px;opacity:.8}
+  .page-header .meta{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+  .page-header .meta span{font-size:11px;background:rgba(255,255,255,.18);padding:3px 10px;border-radius:10px}
+  .chart-wrap{position:relative;width:100%;height:200px;margin-top:8px}
+  .toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#0F6E56;color:#fff;padding:11px 22px;border-radius:20px;font-size:13px;display:none;z-index:9999;align-items:center;gap:7px;white-space:nowrap;box-shadow:0 4px 16px rgba(0,0,0,.18)}
+  @media(max-width:480px){
+    .nav-brand{display:none}
+    .nav-btn{padding:10px 10px;font-size:12px}
+    .nav-btn span{display:none}
+    .page{padding:12px}
+  }
+</style>
+</head>
+<body>
+
+<nav class="nav">
+  <div class="nav-tabs">
+    <button class="nav-btn active" onclick="showPage('worker')" id="nav-worker">
+      <i class="ti ti-user"></i><span>العامل</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('warehouse')" id="nav-warehouse">
+      <i class="ti ti-building-warehouse"></i><span>المستودع</span>
+    </button>
+    <button class="nav-btn" onclick="showPage('admin')" id="nav-admin">
+      <i class="ti ti-chart-bar"></i><span>الإدارة</span>
+    </button>
+  </div>
+  <div class="nav-brand"><i class="ti ti-chef-hat" style="font-size:18px"></i>نظام البرودكشن</div>
+</nav>
+
+<!-- WORKER -->
+<div class="page active" id="page-worker">
+  <div class="page-header">
+    <h2>جدول الإنتاج اليومي</h2>
+    <p>سجّل الكميات المنتجة لكل صنف</p>
+    <div class="meta">
+      <span id="w-date"></span>
+      <span>وردية: صباحية</span>
+    </div>
+  </div>
+  <div class="metric-row">
+    <div class="metric green"><div class="metric-val" id="w-done">0</div><div class="metric-lbl">مكتمل</div></div>
+    <div class="metric amber"><div class="metric-val" id="w-pending">38</div><div class="metric-lbl">متبقي</div></div>
+  </div>
+  <div class="card">
+    <div class="card-title"><i class="ti ti-list-check"></i>قائمة المنتجات</div>
+    <div id="prod-list"></div>
+  </div>
+  <button class="btn btn-primary" onclick="saveWorker()">
+    <i class="ti ti-device-floppy"></i>حفظ وإرسال للمشرف
+  </button>
+</div>
+
+<!-- WAREHOUSE -->
+<div class="page" id="page-warehouse">
+  <div class="page-header">
+    <h2>سجل المستودع</h2>
+    <div class="meta"><span id="wh-date"></span></div>
+  </div>
+  <div class="metric-row">
+    <div class="metric green"><div class="metric-val" id="wh-received">0</div><div class="metric-lbl">أصناف مستلمة</div></div>
+    <div class="metric blue"><div class="metric-val" id="wh-total-qty">0</div><div class="metric-lbl">إجمالي الكميات</div></div>
+  </div>
+  <div class="alert-box">
+    <i class="ti ti-info-circle"></i>
+    <span>المواد الجاهزة من الإنتاج تنتظر تأكيد الاستلام في المستودع</span>
+  </div>
+  <div class="tab-row">
+    <div class="tab active" onclick="setWhTab('pending',this)">قيد الانتظار</div>
+    <div class="tab" onclick="setWhTab('received',this)">تم الاستلام</div>
+  </div>
+  <div class="card"><div id="wh-list"></div></div>
+  <button class="btn btn-primary" onclick="confirmWarehouse()">
+    <i class="ti ti-check"></i>تأكيد استلام المحدد
+  </button>
+  <button class="btn btn-secondary" style="margin-top:8px" onclick="showToast('جاري تصدير السجل...')">
+    <i class="ti ti-download"></i>تصدير السجل
+  </button>
+</div>
+
+<!-- ADMIN -->
+<div class="page" id="page-admin">
+  <div class="page-header">
+    <h2>لوحة الإدارة</h2>
+    <p>متابعة الإنتاج والمستودع</p>
+  </div>
+  <div class="metric-row">
+    <div class="metric green"><div class="metric-val" id="adm-completion">0%</div><div class="metric-lbl">نسبة الإنجاز</div></div>
+    <div class="metric blue"><div class="metric-val" id="adm-prod">0</div><div class="metric-lbl">كمية منتجة</div></div>
+  </div>
+  <div class="metric-row">
+    <div class="metric amber"><div class="metric-val" id="adm-pending-items">38</div><div class="metric-lbl">أصناف معلقة</div></div>
+    <div class="metric red"><div class="metric-val" id="adm-alerts">3</div><div class="metric-lbl">تنبيهات</div></div>
+  </div>
+  <div class="tab-row">
+    <div class="tab active" onclick="setAdmTab('overview',this)">نظرة عامة</div>
+    <div class="tab" onclick="setAdmTab('items',this)">الأصناف</div>
+    <div class="tab" onclick="setAdmTab('warehouse',this)">المستودع</div>
+  </div>
+  <div id="adm-overview">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-chart-line"></i>إنجاز اليوم حسب الفئة</div>
+      <div style="display:flex;gap:12px;flex-wrap:wrap;margin-bottom:8px;font-size:11px;color:#888">
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#1F3864;display:inline-block"></span>المطلوب</span>
+        <span style="display:flex;align-items:center;gap:4px"><span style="width:10px;height:10px;border-radius:2px;background:#1D9E75;display:inline-block"></span>المنتج</span>
+      </div>
+      <div class="chart-wrap"><canvas id="admChart" role="img" aria-label="مخطط إنجاز الإنتاج">بيانات الإنتاج</canvas></div>
+    </div>
+    <div class="card">
+      <div class="card-title"><i class="ti ti-alert-triangle"></i>تنبيهات</div>
+      <div class="info-row"><span>أصناف لم تُنتج بعد</span><span class="badge badge-red">12 صنف</span></div>
+      <div class="info-row"><span>أصناف بكمية أقل من المطلوب</span><span class="badge badge-amber">5 أصناف</span></div>
+      <div class="info-row"><span>مواد تنتظر المستودع</span><span class="badge badge-blue">8 أصناف</span></div>
+    </div>
+  </div>
+  <div id="adm-items" style="display:none">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-list"></i>تفاصيل الأصناف</div>
+      <div id="adm-items-list"></div>
+    </div>
+  </div>
+  <div id="adm-warehouse-tab" style="display:none">
+    <div class="card">
+      <div class="card-title"><i class="ti ti-building-warehouse"></i>حالة المستودع</div>
+      <div id="adm-wh-list"></div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"><i class="ti ti-check"></i><span id="toast-msg"></span></div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<script>
+const products=["FALAFEL SALAD","GREEN PEPPER","GREEN PEPPER SLICE","ONION","ONION SLICE","TOMATO CHOP","TOMATO SLICE","MINT CHOP","ZAHRA CUT","EGGPLANT","MUSHROOM","CHICKEN BOIL","CHICKEN FAJITA","DYNAMITE CHICKEN","CHICKEN BURGER","PHILY STEAK","BEEF PATTY","LETTUCE CLEAN","GROUND FALAFEL","CARAMELIZED ONION","TURKY SAUCE","TRUFFLE SAUCE","TAHINA SAUCE","SPICY SAUCE","PESTO SAUCE","HEALTHY SAUCE","SKEEK SAUCE","MAPLE SAUCE","CLASSIC SAUCE","TACO SAUCE","CHIMICHURRI SAUCE","LIVER CUTTING","CHERRY TOMATO CHOP","GARLIC DICE","LEMON JUICE","ORANGE JUICE","SPICY TUNA","ROCA"];
+const required=products.map(()=>Math.floor(Math.random()*15+5));
+const produced=products.map(()=>0);
+const whStatus=products.map(()=>'pending');
+let whTab='pending',admTab='overview',chartInst=null;
+
+function todayStr(){return new Date().toLocaleDateString('ar-SA',{weekday:'long',year:'numeric',month:'long',day:'numeric'});}
+document.getElementById('w-date').textContent=todayStr();
+document.getElementById('wh-date').textContent=todayStr();
+
+function showPage(p){
+  document.querySelectorAll('.page').forEach(x=>x.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(x=>x.classList.remove('active'));
+  document.getElementById('page-'+p).classList.add('active');
+  document.getElementById('nav-'+p).classList.add('active');
+  if(p==='admin')renderAdmChart();
+  if(p==='warehouse')renderWh();
+}
+
+function renderWorker(){
+  document.getElementById('prod-list').innerHTML=products.map((p,i)=>`
+    <div class="prod-item">
+      <div class="status-dot ${produced[i]>=required[i]?'done':produced[i]>0?'partial':'empty'}" id="dot-${i}"></div>
+      <div class="prod-name">${p}</div>
+      <div class="prod-req">${required[i]} كغ</div>
+      <input type="number" class="qty-input" id="qty-${i}" value="${produced[i]||''}" min="0" placeholder="0" oninput="updateQty(${i},this.value)">
+    </div>`).join('');
+  updateWorkerMetrics();
+}
+
+function updateQty(i,v){
+  produced[i]=parseInt(v)||0;
+  const d=document.getElementById('dot-'+i);
+  if(d)d.className='status-dot '+(produced[i]>=required[i]?'done':produced[i]>0?'partial':'empty');
+  updateWorkerMetrics();
+}
+
+function updateWorkerMetrics(){
+  const done=produced.filter((v,i)=>v>=required[i]).length;
+  document.getElementById('w-done').textContent=done;
+  document.getElementById('w-pending').textContent=products.length-done;
+}
+
+function saveWorker(){
+  const total=produced.reduce((a,b)=>a+b,0);
+  const done=produced.filter((v,i)=>v>=required[i]).length;
+  document.getElementById('adm-prod').textContent=total;
+  document.getElementById('adm-completion').textContent=Math.round(done/products.length*100)+'%';
+  document.getElementById('adm-pending-items').textContent=products.length-done;
+  document.getElementById('wh-total-qty').textContent=total;
+  document.getElementById('wh-received').textContent=produced.filter(v=>v>0).length;
+  showToast('تم الإرسال للمشرف بنجاح');
+}
+
+function renderWh(){
+  const filtered=products.map((p,i)=>({p,i})).filter(({i})=>whTab==='pending'?whStatus[i]==='pending':whStatus[i]==='done');
+  const el=document.getElementById('wh-list');
+  if(!filtered.length){el.innerHTML='<div style="text-align:center;padding:24px;color:#aaa;font-size:13px">لا توجد عناصر</div>';return;}
+  el.innerHTML=filtered.map(({p,i})=>`
+    <div class="wh-row">
+      <input type="checkbox" id="wh-chk-${i}" style="width:16px;height:16px;flex-shrink:0;accent-color:#1F3864">
+      <div class="wh-name">${p}</div>
+      <div class="wh-qty">${produced[i]||0} كغ</div>
+      <div class="wh-status ${whStatus[i]==='done'?'ok':produced[i]>0?'low':'out'}">
+        ${whStatus[i]==='done'?'مستلم':produced[i]>0?'جاهز':'لم ينتج'}
+      </div>
+    </div>`).join('');
+}
+
+function setWhTab(t,el){
+  whTab=t;
+  document.querySelectorAll('#page-warehouse .tab').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');renderWh();
+}
+
+function confirmWarehouse(){
+  let count=0;
+  products.forEach((_,i)=>{const c=document.getElementById('wh-chk-'+i);if(c&&c.checked){whStatus[i]='done';count++;}});
+  showToast(count?`تم تأكيد استلام ${count} أصناف`:'اختر أصناف أولاً');
+  renderWh();
+}
+
+function setAdmTab(t,el){
+  admTab=t;
+  document.querySelectorAll('#page-admin .tab').forEach(x=>x.classList.remove('active'));
+  el.classList.add('active');
+  document.getElementById('adm-overview').style.display=t==='overview'?'block':'none';
+  document.getElementById('adm-items').style.display=t==='items'?'block':'none';
+  document.getElementById('adm-warehouse-tab').style.display=t==='warehouse'?'block':'none';
+  if(t==='items')renderAdmItems();
+  if(t==='warehouse')renderAdmWh();
+  if(t==='overview')renderAdmChart();
+}
+
+function renderAdmChart(){
+  const ctx=document.getElementById('admChart');
+  if(!ctx)return;
+  const labels=['صلصات','خضار','دجاج','لحوم','عصائر'];
+  const req=[55,40,50,30,25];
+  const prod=req.map(v=>Math.round(Math.random()*v*0.8+v*0.1));
+  if(chartInst)chartInst.destroy();
+  chartInst=new Chart(ctx,{
+    type:'bar',
+    data:{labels,datasets:[
+      {label:'المطلوب',data:req,backgroundColor:'rgba(31,56,100,0.18)',borderColor:'#1F3864',borderWidth:1.5,borderRadius:4},
+      {label:'المنتج',data:prod,backgroundColor:'rgba(29,158,117,0.75)',borderColor:'#0F6E56',borderWidth:1.5,borderRadius:4}
+    ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{y:{beginAtZero:true,ticks:{font:{size:10}}},x:{ticks:{font:{size:10}}}}}
+  });
+}
+
+function renderAdmItems(){
+  document.getElementById('adm-items-list').innerHTML=products.map((p,i)=>{
+    const pct=required[i]>0?Math.min(100,Math.round(produced[i]/required[i]*100)):0;
+    const badge=pct>=100?'badge-green':pct>0?'badge-amber':'badge-red';
+    const label=pct>=100?'مكتمل':pct>0?'جزئي':'لم يبدأ';
+    return`<div style="padding:8px 0;border-bottom:1px solid #f0f0f0">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px">
+        <span style="font-size:12px;font-weight:500">${p}</span>
+        <span class="badge ${badge}">${label}</span>
+      </div>
+      <div style="display:flex;align-items:center;gap:8px">
+        <div class="progress-bar" style="flex:1">
+          <div class="progress-fill" style="width:${pct}%;background:${pct>=100?'#1D9E75':pct>0?'#EF9F27':'#D85A30'}"></div>
+        </div>
+        <span style="font-size:11px;color:#aaa;min-width:58px;text-align:left">${produced[i]}/${required[i]} كغ</span>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function renderAdmWh(){
+  document.getElementById('adm-wh-list').innerHTML=products.map((p,i)=>`
+    <div class="wh-row">
+      <div class="wh-name">${p}</div>
+      <div class="wh-qty">${produced[i]||0} كغ</div>
+      <div class="wh-status ${whStatus[i]==='done'?'ok':produced[i]>0?'low':'out'}">
+        ${whStatus[i]==='done'?'مستلم':produced[i]>0?'جاهز':'لم ينتج'}
+      </div>
+    </div>`).join('');
+}
+
+function showToast(msg){
+  const t=document.getElementById('toast');
+  document.getElementById('toast-msg').textContent=msg;
+  t.style.display='flex';
+  setTimeout(()=>t.style.display='none',2500);
+}
+
+renderWorker();
+</script>
+</body>
+</html>
